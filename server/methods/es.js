@@ -18,6 +18,7 @@ import {versions} from '/lib/configs/karar/data_models';
 import {levels} from '/lib/configs/karar/search_levels.js';
 import { s3UploadObject, s3DeleteKeys } from './s3';
 import { resolveTxt } from 'dns';
+import { callInternal } from './auth';
 
 const saltRounds = 10;
 
@@ -1251,7 +1252,7 @@ export default function () {
         throw new Meteor.Error("esActivateContribution", error.message);
       }
 
-      Meteor.call("esUploadActivatedContributionToS3", {index, id});
+      await callInternal("esUploadActivatedContributionToS3", {index, id});
     },
 
     async esUploadActivatedContributionToS3({index, id}) {
@@ -1612,9 +1613,9 @@ export default function () {
       if (email && email.address) email.address = email.address.toLowerCase();
       try {
         let handle;
-        if (email && email.address) handle = await Meteor.call('esNextAvailableHandleFromEmail', {email: email.address});
+        if (email && email.address) handle = await callInternal('esNextAvailableHandleFromEmail', {email: email.address});
         let user = { name, email, orcid, handle,
-          id: await Meteor.call('esNextAvailableUserID'),
+          id: await callInternal('esNextAvailableUserID'),
           has_password: false
         };
         console.log("esCreateUserFromORCID", name, email, orcid, user);
@@ -1689,7 +1690,7 @@ export default function () {
           "retryOnConflict": 5,
           "body": { doc }
         });
-        return await Meteor.call('esGetUserByID', { id });
+        return await callInternal('esGetUserByID', { id });
       } catch(error) {
         console.error("esUpdateUser", id, name, handle, passHash, error.message);
         throw new Meteor.Error("esUpdateUser", "Failed to update user data.");

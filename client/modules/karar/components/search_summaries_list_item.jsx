@@ -176,7 +176,7 @@ class SearchSummariesListItem extends React.Component {
                 "ui spinner loading icon";
               Meteor.call(
                 "esGetContribution",
-                { index, id },
+                { index, id, privateKey: item.summary.contribution._private_key },
                 function (id, error, c) {
                   // console.log("esGetContribution", index, id, error, c);
                   if (!error && c) {
@@ -2598,6 +2598,7 @@ class SearchSummariesListItem extends React.Component {
         {
           index,
           id: item.summary.contribution.id,
+          privateKey: item.summary.contribution._private_key,
           tables: ["samples", "specimens", "experiments", "measurements"],
         },
         (error, c) => {
