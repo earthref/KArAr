@@ -18,7 +18,7 @@ import {versions} from '/lib/configs/karar/data_models';
 import {levels} from '/lib/configs/karar/search_levels.js';
 import { s3UploadObject, s3DeleteKeys } from './s3';
 import { resolveTxt } from 'dns';
-import { callInternal } from './auth';
+import { callInternal, handleHasContributions } from './auth';
 
 const saltRounds = 10;
 
@@ -1564,7 +1564,8 @@ export default function () {
             "sort": { "id": "desc" }
           }
         });
-        if (resp.body.hits.total.value === 0)
+        // A handle that contributions are attributed to is not available either.
+        if (resp.body.hits.total.value === 0 && !(await handleHasContributions(handle)))
           return handle;
         for (x of [...Array(1000).keys()]) {
           resp = await esClient.search({
@@ -1576,7 +1577,7 @@ export default function () {
               "sort": { "id": "desc" }
             }
           });
-          if (resp.body.hits.total.value === 0)
+          if (resp.body.hits.total.value === 0 && !(await handleHasContributions(handle + (x+1))))
             return handle + (x+1);
         }
       } catch(error) {
